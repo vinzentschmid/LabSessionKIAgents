@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Travel Agency</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #e0f7fa; display: flex; justify-content: center; height: 100vh; margin: 0; }
+        .chat-container { width: 500px; background: white; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: flex; flex-direction: column; height: 90vh; margin-top: 20px; border-radius: 16px; overflow: hidden; }
+
+        .header { background: #006064; color: white; padding: 20px; text-align: center; }
+        .header h1 { margin: 0; font-size: 20px; }
+        .header p { margin: 5px 0 0; font-size: 12px; opacity: 0.8; }
+
+        .messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+
+        .user { align-self: flex-end; background: #0097a7; color: white; padding: 10px 15px; border-radius: 15px; border-bottom-right-radius: 2px; max-width: 80%; font-size: 14px; }
+
+        /* Agent Styles */
+        .agent-container { align-self: flex-start; max-width: 85%; animation: fadeIn 0.3s ease; }
+        .agent-label { font-size: 10px; font-weight: bold; margin-bottom: 4px; color: #555; text-transform: uppercase; letter-spacing: 1px; }
+        .agent-msg { padding: 12px 16px; border-radius: 12px; border-bottom-left-radius: 2px; border: 1px solid #eee; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05); font-size: 14px; line-height: 1.5; white-space: pre-line; }
+
+        /* Experte (Info) = Blau */
+        .expert .agent-msg { border-left: 4px solid #0288d1; background: #f1faff; }
+        .expert .agent-label { color: #0277bd; }
+
+        /* Booking (Geld) = Grün */
+        .booking .agent-msg { border-left: 4px solid #2e7d32; background: #f1f8e9; }
+        .booking .agent-label { color: #2e7d32; }
+
+        .input-area { padding: 20px; border-top: 1px solid #eee; display: flex; gap: 10px; background: #fafafa; }
+        input { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 25px; outline: none; transition: 0.3s; }
+        input:focus { border-color: #006064; }
+        button { background: #006064; color: white; border: none; padding: 0 25px; border-radius: 25px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #004d40; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="header">
+            <h1>✈️ AI Travel Agency</h1>
+            <p>Ihr Traumurlaub, orchestriert von KI Agenten.</p>
+        </div>
+        <div class="messages" id="msgs">
+            <div class="agent-container expert">
+                <div class="agent-label">Concierge</div>
+                <div class="agent-msg">Willkommen! Fragen Sie nach Reisezielen (Experte) oder buchen Sie direkt (Buchungssystem).</div>
+            </div>
+        </div>
+        <div class="input-area">
+            <input type="text" id="inp" placeholder="z.B. 'Infos zu Paris' oder 'Flug buchen'..." onkeypress="if(event.key==='Enter') send()">
+            <button onclick="send()">Senden</button>
+        </div>
+    </div>
+    <script>
+        async function send() {
+            const inp = document.getElementById('inp');
+            const txt = inp.value.trim();
+            if(!txt) return;
+
+            // User Nachricht anzeigen
+            const box = document.getElementById('msgs');
+            const uDiv = document.createElement('div');
+            uDiv.className = 'user';
+            uDiv.textContent = txt;
+            box.appendChild(uDiv);
+            inp.value = '';
+            scrollToBottom();
+
+            try {
+                // API Call
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({message: txt})
+                });
+                const data = await res.json();
+
+                // Agent Nachricht anzeigen
+                const aCont = document.createElement('div');
+                aCont.className = `agent-container ${data.type}`;
+
+                aCont.innerHTML = `
+                    <div class="agent-label">${data.agent}</div>
+                    <div class="agent-msg">${data.response}</div>
+                `;
+                box.appendChild(aCont);
+                scrollToBottom();
+            } catch(e) {
+                alert("Fehler: Ist der Server gestartet?");
+            }
+        }
+        function scrollToBottom() {
+            const m = document.getElementById('msgs');
+            m.scrollTop = m.scrollHeight;
+        }
+    </script>
+</body>
+</html>
