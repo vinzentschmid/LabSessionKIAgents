@@ -2,7 +2,7 @@ import requests
 import time
 
 # API KEY HIER REIN
-API_KEY = "AIzaSyBgBtaGAKHhtXXViBo3Z7VdAoxGTablgAo"
+API_KEY = "AIzaSyAXgkA2MNgj-IyTZjo_WeEu664YUOKuVN0"
 
 
 class LLM:
@@ -20,7 +20,7 @@ class LLM:
         payload = {"contents": [{"parts": [{"text": full_prompt}]}]}
 
         try:
-            res = requests.post(url, json=payload, headers={"Content-Type": "application/json"}, timeout=5)
+            res = requests.post(url, json=payload, headers={"Content-Type": "application/json"}, timeout=10)
             if res.status_code == 200:
                 return res.json()['candidates'][0]['content']['parts'][0]['text']
         except:
